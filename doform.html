@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agri-Sure Dealer Onboarding v2</title>
+  <style>
+    :root {
+      --green: #9BBC48;
+      --green-dark: #6f8f2e;
+      --gold: #E6C63E;
+      --gray: #747474;
+      --dark: #333333;
+      --light: #f7f8f4;
+      --white: #ffffff;
+      --border: #dddddd;
+      --error: #b00020;
+      --disabled: #eeeeee;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #f8f8f8 0%, #eef4df 100%);
+      color: var(--dark);
+      padding: 28px;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: 26px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.12);
+      border: 1px solid rgba(116,116,116,0.18);
+      overflow: hidden;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--green), var(--green-dark));
+      color: var(--white);
+      padding: 32px 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 34px;
+      letter-spacing: 0.2px;
+    }
+
+    .hero p {
+      margin: 0;
+      line-height: 1.5;
+      max-width: 760px;
+    }
+
+    .time-pill {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 18px;
+      padding: 14px 18px;
+      min-width: 170px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .wizard-layout {
+      display: grid;
+      grid-template-columns: 285px 1fr;
+      min-height: 660px;
+    }
+
+    .sidebar {
+      background: #fbfbf8;
+      border-right: 1px solid var(--border);
+      padding: 28px 22px;
+    }
+
+    .progress-label {
+      color: var(--gray);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #e8e8e8;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .progress-percent {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--dark);
+      margin-bottom: 24px;
+    }
+
+    .step-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .step-nav-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--white);
+      padding: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      color: var(--gray);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-nav-item.active {
+      border-color: var(--green);
+      background: #f3f8e8;
+      color: var(--dark);
+    }
+
+    .step-nav-item.complete .dot {
+      background: var(--green);
+      color: white;
+    }
+
+    .dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #e9e9e9;
+      color: var(--gray);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      flex: 0 0 auto;
+    }
+
+    .main-panel {
+      padding: 34px 38px;
+    }
+
+    .step {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-header {
+      margin-bottom: 24px;
+    }
+
+    .step-eyebrow {
+      color: var(--green-dark);
+      font-weight: 800;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 8px;
+    }
+
+    .step-header h2 {
+      font-size: 28px;
+      margin: 0 0 8px;
+      color: var(--dark);
+    }
+
+    .step-header p {
+      margin: 0;
+      color: var(--gray);
+      line-height: 1.5;
+      max-width: 820px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.04);
+    }
+
+    .card.soft {
+      background: var(--light);
+    }
+
+    .card h3 {
+      margin: 0 0 16px;
+      color: var(--gray);
+      font-size: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .three-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 18px;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gray);
+      margin-bottom: 7px;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 13px 12px;
+      border-radius: 10px;
+      border: 1px solid #cccccc;
+      font-size: 15px;
+      color: var(--dark);
+      background: var(--white);
+    }
+
+    textarea {
+      min-height: 95px;
+      resize: vertical;
+    }
+
+    input:disabled,
+    textarea:disabled,
+    select:disabled {
+      background: var(--disabled);
+      color: #666666;
+      cursor: not-allowed;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: 3px solid rgba(155,188,72,0.25);
+      border-color: var(--green);
+    }
+
+    .choice-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .choice,
+    .inline-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--light);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 700;
+      color: var(--gray);
+      cursor: pointer;
+    }
+
+    .choice input,
+    .inline-check input {
+      width: auto;
+    }
+
+    .dealership-card {
+      background: #ffffff;
+      border: 2px solid rgba(155,188,72,0.45);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.06);
+    }
+
+    .dealership-card h3,
+    .user-card h4,
+    .signer-card h4,
+    .poc-card h4 {
+      margin: 0 0 14px;
+      color: var(--gray);
+    }
+
+    .poc-card,
+    .user-card,
+    .signer-card {
+      background: var(--light);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .sub-title {
+      margin: 24px 0 8px;
+      color: var(--gray);
+      font-size: 16px;
+    }
+
+    .helper {
+      color: var(--gray);
+      font-size: 13px;
+      line-height: 1.45;
+      margin: -4px 0 16px;
+    }
+
+    .required { color: var(--error); }
+
+    .wizard-buttons {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 22px;
+      margin-top: 26px;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: var(--green);
+      color: var(--white);
+    }
+
+    .secondary {
+      background: var(--white);
+      color: var(--gray);
+      border: 1px solid var(--border);
+    }
+
+    .small-btn {
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+
+    .hidden { display: none; }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .review-card {
+      background: var(--light);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .review-card .label {
+      color: var(--gray);
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .review-card .value {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--dark);
+    }
+
+    .review-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .review-row {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .review-row strong {
+      color: var(--dark);
+    }
+
+    .error-box {
+      display: none;
+      background: #fff4f4;
+      border: 1px solid #f0bbbb;
+      color: #7a0014;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+      font-weight: 700;
+    }
+
+    .tooltip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      margin-left: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--dark);
+      font-size: 12px;
+      font-weight: 900;
+      cursor: help;
+      position: relative;
+      vertical-align: middle;
+    }
+
+    .tooltip::after {
+      content: attr(data-help);
+      display: none;
+      position: absolute;
+      left: 50%;
+      bottom: 135%;
+      transform: translateX(-50%);
+      width: 250px;
+      background: #333333;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.35;
+      z-index: 20;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.18);
+    }
+
+    .tooltip:hover::after,
+    .tooltip:focus::after {
+      display: block;
+    }
+
+    .success-box {
+      display: none;
+      background: #f3f8e8;
+      border: 1px solid rgba(155,188,72,0.6);
+      color: var(--dark);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .submission-note {
+      margin-top: 16px;
+      color: var(--gray);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 960px) {
+      .wizard-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .step-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .three-grid,
+      .review-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      body { padding: 14px; }
+      .hero, .main-panel, .sidebar { padding: 24px 20px; }
+      .hero { flex-direction: column; align-items: flex-start; }
+      .grid, .three-grid, .review-grid, .step-list { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 28px; }
+      .wizard-buttons { flex-direction: column; }
+      .wizard-buttons button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <section class="hero">
+      <div>
+        <h1>Agri-Sure Dealer Onboarding</h1>
+        <p>A guided intake form for new single-location and multi-location dealers.</p>
+      </div>
+      <div class="time-pill">Estimated time<br />8-10 minutes</div>
+    </section>
+
+    <form id="dealerForm" action="#" method="post">
+      <div class="wizard-layout">
+        <aside class="sidebar">
+          <div class="progress-label">Step <span id="stepNumber">1</span> of <span id="stepTotal">7</span></div>
+          <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+          <div id="progressPercent" class="progress-percent">14%</div>
+
+          <div class="step-list" id="stepList"></div>
+        </aside>
+
+        <section class="main-panel">
+          <div id="errorBox" class="error-box"></div>
+          <div id="successBox" class="success-box"></div>
+
+          <div class="step active" data-step="0">
+            <div class="step-header">
+              <div class="step-eyebrow">Step 1</div>
+              <h2>Dealer Type <span class="tooltip" tabindex="0" data-help="Choose single location for one dealership. Choose multiple locations when the dealer group has more than one dealership location.">?</span></h2>
+              <p>Start by identifying whether this is a single-location dealer or a dealer group.</p>
+            </div>
+
+            <div class="card soft">
+              <div class="grid">
+                <div>
+                  <label for="dealerType">Does this dealer have multiple locations? <span class="required">*</span></label>
+                  <select id="dealerType" name="dealer_type" required>
+                    <option value="">Select one</option>
+                    <option value="single">No, single location</option>
+                    <option value="multi">Yes, multiple locations</option>
+                  </select>
+                </div>
+                <div id="singleDealerNameWrap">
+                  <label for="dealerName">Dealer Name <span class="required">*</span></label>
+                  <input id="dealerName" name="dealer_name" type="text" />
+                </div>
+                <div id="groupDealerNameWrap" class="hidden">
+                  <label for="dealerGroupName">Dealer Group Name <span class="required">*</span></label>
+                  <input id="dealerGroupName" name="dealer_group_name" type="text" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step" data-step="1">
+            <div class="step-header">
+              <div class="step-eyebrow">Step 2</div>
+              <h2>Business Information <span class="tooltip" tabindex="0" data-help="Main business information should match the dealer group or primary legal business record.">?</span></h2>
+              <p>Collect the main business address, contact information, DBA, and EIN.</p>
+            </div>
+
+            <div class="card">
+              <div class="grid">
+                <div>
+                  <label for="mainEmail">Main Contact Email Address <span class="required">*</span></label>
+                  <input id="mainEmail" name="main_email" type="email" autocomplete="email" required />
+                </div>
+                <div>
+                  <label for="phone">Main Phone Number <span class="required">*</span></label>
+                  <input id="phone" name="phone_number" type="tel" inputmode="tel" placeholder="(315) 555-1234" required />
+                </div>
+                <div class="full">
+                  <label for="address">Main Street Address <span class="required">*</span></label>
+                  <input id="address" name="address" type="text" autocomplete="address-line1" placeholder="Start typing street address" required />
+                </div>
+                <div>
+                  <label for="city">Main City <span class="required">*</span></label>
+                  <input id="city" name="city" type="text" autocomplete="address-level2" required />
+                </div>
+                <div>
+                  <label for="state">Main State <span class="required">*</span></label>
+                  <select id="state" name="state" autocomplete="address-level1" required></select>
+                </div>
+                <div>
+                  <label for="zip">Main ZIP Code <span class="required">*</span></label>
+                  <input id="zip" name="zip_code" type="text" inputmode="numeric" placeholder="12345 or 12345-6789" autocomplete="postal-code" required />
+                </div>
+                <div>
+                  <label for="dba">DBA if applicable <span class="tooltip" tabindex="0" data-help="DBA means Doing Business As. Use this when the public-facing dealer name differs from the legal business name.">?</span></label>
+                  <input id="dba" name="dba" type="text" />
+                </div>
+                <div>
+                  <label for="ein">EIN <span class="required">*</span> <span class="tooltip" tabindex="0" data-help="Employer Identification Number used for business tax identification. Format: 12-3456789.">?</span></label>
+                  <input id="ein" name="ein" type="text" inputmode="numeric" placeholder="12-3456789" required />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step" data-step="2">
+            <div class="step-header">
+              <div class="step-eyebrow">Step 3</div>
+              <h2>Products <span class="tooltip" tabindex="0" data-help="Select all product categories the dealer plans to sell through Agri-Sure.">?</span></h2>
+              <p>Select the products this dealer sells.</p>
+            </div>
+
+            <div class="card soft">
+              <label>What does this dealer sell? <span class="required">*</span></label>
+              <div class="choice-group">
+                <label class="choice"><input type="checkbox" name="products_sold" value="Golf"> Golf</label>
+                <label class="choice"><input type="checkbox" name="products_sold" value="Mower"> Mower</label>
+                <label class="choice"><input type="checkbox" name="products_sold" value="Powersports"> Powersports</label>
+                <label class="choice"><input type="checkbox" name="products_sold" value="Tractor" id="tractorCheckbox"> Tractor</label>
+                <label class="choice"><input type="checkbox" name="products_sold" value="Trailer"> Trailer</label>
+              </div>
+
+              <div id="usedTractorWrap" class="hidden" style="margin-top:20px;">
+                <label for="usedTractors">If this dealer sells tractors, will they be selling used units? <span class="required">*</span></label>
+                <select id="usedTractors" name="used_tractor_units">
+                  <option value="">Select one</option>
+                  <option>Yes</option>
+                  <option>No</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="step" data-step="3">
+            <div class="step-header">
+              <div class="step-eyebrow">Step 4</div>
+              <h2>Tax and Service <span class="tooltip" tabindex="0" data-help="Tax and labor information helps configure dealer rates and service claim handling.">?</span></h2>
+              <p>Capture tax settings, labor rate, and repair service details.</p>
+            </div>
+
+            <div class="three-grid">
+              <div class="card soft">
+                <h3>Parts Tax</h3>
+                <label for="partsTaxApplicable">Is tax applicable on parts? <span class="required">*</span></label>
+                <select id="partsTaxApplicable" name="parts_tax_applicable" required>
+                  <option value="">Select one</option>
+                  <option>Yes</option>
+                  <option>No</option>
+                </select>
+                <label for="partsTaxRate" style="margin-top:14px;">Parts tax rate</label>
+                <input id="partsTaxRate" name="parts_tax_rate" type="text" inputmode="decimal" placeholder="8.00%" />
+              </div>
+
+              <div class="card soft">
+                <h3>Labor Tax</h3>
+                <label for="laborTaxApplicable">Is tax applicable on labor? <span class="required">*</span></label>
+                <select id="laborTaxApplicable" name="labor_tax_applicable" required>
+                  <option value="">Select one</option>
+                  <option>Yes</option>
+                  <option>No</option>
+                </select>
+                <label for="laborTaxRate" style="margin-top:14px;">Labor tax rate</label>
+                <input id="laborTaxRate" name="labor_tax_rate" type="text" inputmode="decimal" placeholder="8.00%" />
+              </div>
+
+              <div class="card soft">
+                <h3>Total Tax</h3>
+                <label for="totalTaxApplicable">Is tax applicable on total? <span class="required">*</span></label>
+                <select id="totalTaxApplicable" name="total_tax_applicable" required>
+                  <option value="">Select one</option>
+                  <option>Yes</option>
+                  <option>No</option>
+                </select>
+                <label for="totalTaxRate" style="margin-top:14px;">Total tax rate</label>
+                <input id="totalTaxRate" name="total_tax_rate" type="text" inputmode="decimal" placeholder="8.00%" />
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="grid">
+                <div>
+                  <label for="laborRate">What is the dealer's labor rate? <span class="required">*</span> <span class="tooltip" tabindex="0" data-help="Enter the hourly service labor rate used by the dealership. Example: $125.00.">?</span></label>
+                  <input id="laborRate" name="labor_rate" type="text" inputmode="decimal" placeholder="$125.00" required />
+                </div>
+                <div>
+                  <label for="serviceDepartment">Does dealer have a service department? <span class="required">*</span></label>
+                  <select id="serviceDepartment" name="service_department" required>
+                    <option value="">Select one</option>
+                    <option>Yes</option>
+                    <option>No</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="thirdPartyRepair">Does this dealer use a third-party repair facility? <span class="required">*</span></label>
+                  <select id="thirdPartyRepair" name="third_party_repair" required>
+                    <option value="">Select one</option>
+                    <option>Yes</option>
+                    <option>No</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step" data-step="4">
+            <div class="step-header">
+              <div class="step-eyebrow">Step 5</div>
+              <h2>Contacts <span class="tooltip" tabindex="0" data-help="Owner and billing contacts can be the same person or separate people depending on the dealer setup.">?</span></h2>
+              <p>Enter owner and billing contact information.</p>
+            </div>
+
+            <div class="card">
+              <label class="inline-check">
+                <input id="billingSameAsOwner" type="checkbox">
+                Accounting/Billing Contact is same as Dealer Owner
+              </label>
+
+              <div class="grid">
+                <div>
+                  <label for="ownerFirstName">Dealer Owner First Name <span class="required">*</span></label>
+                  <input id="ownerFirstName" name="owner_first_name" type="text" required />
+                </div>
+                <div>
+                  <label for="ownerLastName">Dealer Owner Last Name <span class="required">*</span></label>
+                  <input id="ownerLastName" name="owner_last_name" type="text" required />
+                </div>
+                <div>
+                  <label for="ownerEmail">Dealer Owner Email <span class="required">*</span></label>
+                  <input id="ownerEmail" name="owner_email" type="email" required />
+                </div>
+                <div>
+                  <label for="ownerPhone">Dealer Owner Phone Number</label>
+                  <input id="ownerPhone" name="owner_phone" type="tel" inputmode="tel" placeholder="(315) 555-1234" />
+                </div>
+                <div class="full">
+                  <label for="ownerTitle">Dealer Owner Title</label>
+                  <input id="ownerTitle" name="owner_title" type="text" />
+                </div>
+
+                <div>
+                  <label for="billingFirstName">Accounting/Billing Contact First Name <span class="required">*</span></label>
+                  <input id="billingFirstName" name="billing_first_name" type="text" required />
+                </div>
+                <div>
+                  <label for="billingLastName">Accounting/Billing Contact Last Name <span class="required">*</span></label>
+                  <input id="billingLastName" name="billing_last_name" type="text" required />
+                </div>
+                <div>
+                  <label for="billingEmail">Accounting/Billing Contact Email <span class="required">*</span></label>
+                  <input id="billingEmail" name="billing_email" type="email" required />
+                </div>
+                <div>
+                  <label for="billingPhone">Accounting/Billing Contact Phone Number <span class="required">*</span></label>
+                  <input id="billingPhone" name="billing_phone" type="tel" inputmode="tel" placeholder="(315) 555-1234" required />
+                </div>
+                <div class="full">
+                  <label for="billingTitle">Accounting/Billing Contact Title</label>
+                  <input id="billingTitle" name="billing_title" type="text" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step" data-step="5">
+            <div class="step-header">
+              <div class="step-eyebrow">Step 6</div>
+              <h2>Locations and Portal Access <span class="tooltip" tabindex="0" data-help="Each dealership location should have its own point of contact and portal users.">?</span></h2>
+              <p>Complete each dealership location and add users who need portal access.</p>
+            </div>
+
+            <div id="dealershipsContainer"></div>
+
+            <div id="multiDealerButtons" class="button-row hidden">
+              <button type="button" class="secondary" onclick="addDealership()">Add Dealership</button>
+              <button type="button" class="secondary" onclick="removeDealership()">Remove Last Dealership</button>
+            </div>
+          </div>
+
+          <div class="step" data-step="6">
+            <div class="step-header">
+              <div class="step-eyebrow">Step 7</div>
+              <h2>Signers and Review <span class="tooltip" tabindex="0" data-help="Add each person who needs to sign onboarding documents, then review the summary before submitting.">?</span></h2>
+              <p>Add document signers, then review the intake summary before submitting.</p>
+            </div>
+
+            <div class="card">
+              <h3>Document Signers <span class="tooltip" tabindex="0" data-help="These are the people authorized to sign W-9, Producer Agreement, ACH, or other onboarding documents.">?</span></h3>
+              <div id="signersContainer"></div>
+
+              <div class="button-row">
+                <button type="button" class="secondary" onclick="addSigner()">Add Signer</button>
+                <button type="button" class="secondary" onclick="removeSigner()">Remove Last Signer</button>
+              </div>
+            </div>
+
+            <div class="card soft">
+              <h3>Review Summary <span class="tooltip" tabindex="0" data-help="Review the key information before creating the email roll-up.">?</span></h3>
+              <div class="review-grid">
+                <div class="review-card"><div class="label">Dealer Type</div><div class="value" id="reviewType">-</div></div>
+                <div class="review-card"><div class="label">Products</div><div class="value" id="reviewProducts">0</div></div>
+                <div class="review-card"><div class="label">Locations</div><div class="value" id="reviewLocations">0</div></div>
+                <div class="review-card"><div class="label">Portal Users</div><div class="value" id="reviewUsers">0</div></div>
+              </div>
+              <div class="review-list" id="reviewList"></div>
+            </div>
+          </div>
+
+          <div class="wizard-buttons">
+            <button id="backBtn" type="button" class="secondary" onclick="prevStep()">Back</button>
+            <button id="nextBtn" type="button" class="primary" onclick="nextStep()">Next</button>
+          </div>
+
+          <p class="submission-note">
+            On submit, your onboarding information will be securely sent to Agri-Sure for review.
+          </p>
+        </section>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    const steps = [
+      "Dealer Type",
+      "Business Info",
+      "Products",
+      "Tax & Service",
+      "Contacts",
+      "Locations",
+      "Review"
+    ];
+
+    const states = [
+      ["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],["CO","Colorado"],
+      ["CT","Connecticut"],["DE","Delaware"],["FL","Florida"],["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],
+      ["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],
+      ["ME","Maine"],["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],
+      ["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],
+      ["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],["OK","Oklahoma"],
+      ["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],["SC","South Carolina"],["SD","South Dakota"],
+      ["TN","Tennessee"],["TX","Texas"],["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],
+      ["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"]
+    ];
+
+    let currentStep = 0;
+    let dealershipCount = 0;
+    let signerCount = 0;
+    const maxDealerships = 20;
+    const maxUsersPerDealership = 12;
+    const maxSigners = 12;
+    const userCounts = {};
+
+    const dealerType = document.getElementById("dealerType");
+    const singleDealerNameWrap = document.getElementById("singleDealerNameWrap");
+    const groupDealerNameWrap = document.getElementById("groupDealerNameWrap");
+    const dealerName = document.getElementById("dealerName");
+    const dealerGroupName = document.getElementById("dealerGroupName");
+    const tractorCheckbox = document.getElementById("tractorCheckbox");
+    const usedTractorWrap = document.getElementById("usedTractorWrap");
+    const usedTractors = document.getElementById("usedTractors");
+    const dealershipsContainer = document.getElementById("dealershipsContainer");
+    const multiDealerButtons = document.getElementById("multiDealerButtons");
+    const signersContainer = document.getElementById("signersContainer");
+    const errorBox = document.getElementById("errorBox");
+    const successBox = document.getElementById("successBox");
+
+    function populateStates() {
+      const stateSelects = document.querySelectorAll("select.state-select, #state");
+      stateSelects.forEach(select => {
+        if (select.dataset.loaded === "true") return;
+        select.innerHTML = '<option value="">Select state</option>' + states.map(([abbr, name]) => `<option value="${abbr}">${name}</option>`).join("");
+        select.dataset.loaded = "true";
+      });
+    }
+
+    function buildStepNav() {
+      const stepList = document.getElementById("stepList");
+      stepList.innerHTML = steps.map((step, index) => `
+        <div class="step-nav-item" id="stepNav${index}" onclick="goToStep(${index})">
+          <div class="dot">${index + 1}</div>
+          <div>${step}</div>
+        </div>
+      `).join("");
+    }
+
+    function updateWizard() {
+      document.querySelectorAll(".step").forEach((step, index) => {
+        step.classList.toggle("active", index === currentStep);
+      });
+
+      document.querySelectorAll(".step-nav-item").forEach((item, index) => {
+        item.classList.toggle("active", index === currentStep);
+        item.classList.toggle("complete", index < currentStep);
+        item.querySelector(".dot").textContent = index < currentStep ? "✓" : index + 1;
+      });
+
+      const pct = Math.round(((currentStep + 1) / steps.length) * 100);
+      document.getElementById("stepNumber").textContent = currentStep + 1;
+      document.getElementById("stepTotal").textContent = steps.length;
+      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById("progressPercent").textContent = pct + "%";
+
+      document.getElementById("backBtn").style.visibility = currentStep === 0 ? "hidden" : "visible";
+      document.getElementById("nextBtn").textContent = currentStep === steps.length - 1 ? "Submit Dealer Form" : "Next";
+
+      errorBox.style.display = "none";
+      errorBox.textContent = "";
+      successBox.style.display = "none";
+      successBox.textContent = "";
+
+      if (currentStep === steps.length - 1) updateReview();
+    }
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function currentStepElement() {
+      return document.querySelector(`.step[data-step="${currentStep}"]`);
+    }
+
+    function validateVisibleStep() {
+      const step = currentStepElement();
+      const fields = Array.from(step.querySelectorAll("input, select, textarea"))
+        .filter(field => !field.disabled && field.offsetParent !== null);
+
+      for (const field of fields) {
+        if (!field.checkValidity()) {
+          field.reportValidity();
+          return false;
+        }
+      }
+
+      if (currentStep === 2) {
+        if (document.querySelectorAll('input[name="products_sold"]:checked').length === 0) {
+          showError("Please select at least one product this dealer sells.");
+          return false;
+        }
+      }
+
+      if (currentStep === 3 && !requireTaxRatesWhenApplicable()) return false;
+
+      if (currentStep === 6 && !validateSignerDocuments()) return false;
+
+      return true;
+    }
+
+    function nextStep() {
+      if (!validateVisibleStep()) return;
+
+      if (currentStep === steps.length - 1) {
+        sendEmailRollup();
+        return;
+      }
+
+      currentStep += 1;
+      updateWizard();
+    }
+
+    function prevStep() {
+      if (currentStep > 0) {
+        currentStep -= 1;
+        updateWizard();
+      }
+    }
+
+    function goToStep(index) {
+      if (index <= currentStep) {
+        currentStep = index;
+        updateWizard();
+      }
+    }
+
+    function setFieldValue(id, value) {
+      const field = document.getElementById(id);
+      if (field) field.value = value || "";
+    }
+
+    function getFieldValue(id) {
+      const field = document.getElementById(id);
+      return field ? field.value : "";
+    }
+
+    function setDisabled(ids, disabled) {
+      ids.forEach(id => {
+        const field = document.getElementById(id);
+        if (field) field.disabled = disabled;
+      });
+    }
+
+    function onlyDigits(value) {
+      return (value || "").replace(/\D/g, "");
+    }
+
+    function formatPhone(value) {
+      const d = onlyDigits(value).slice(0, 10);
+      if (d.length <= 3) return d;
+      if (d.length <= 6) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
+      return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+    }
+
+    function formatEin(value) {
+      const d = onlyDigits(value).slice(0, 9);
+      if (d.length <= 2) return d;
+      return `${d.slice(0, 2)}-${d.slice(2)}`;
+    }
+
+    function formatZip(value) {
+      const d = onlyDigits(value).slice(0, 9);
+      if (d.length <= 5) return d;
+      return `${d.slice(0, 5)}-${d.slice(5)}`;
+    }
+
+    function formatPercent(value) {
+      const cleaned = (value || "").replace(/[^\d.]/g, "");
+      if (!cleaned) return "";
+      const number = Number(cleaned);
+      if (Number.isNaN(number)) return "";
+      return `${number.toFixed(2)}%`;
+    }
+
+    function formatCurrency(value) {
+      const cleaned = (value || "").replace(/[^\d.]/g, "");
+      if (!cleaned) return "";
+      const number = Number(cleaned);
+      if (Number.isNaN(number)) return "";
+      return `$${number.toFixed(2)}`;
+    }
+
+    function applyMask(field, formatter, options = {}) {
+      if (!field || field.dataset.masked === "true") return;
+      field.dataset.masked = "true";
+
+      const formatOnInput = options.formatOnInput !== false;
+
+      if (formatOnInput) {
+        field.addEventListener("input", () => {
+          field.value = formatter(field.value);
+          try { field.setSelectionRange(field.value.length, field.value.length); } catch(e) {}
+        });
+      }
+
+      field.addEventListener("blur", () => {
+        field.value = formatter(field.value);
+      });
+    }
+
+    function applyLooseNumericField(field) {
+      if (!field || field.dataset.looseNumeric === "true") return;
+      field.dataset.looseNumeric = "true";
+
+      field.addEventListener("input", () => {
+        field.value = field.value.replace(/[^\d.]/g, "");
+      });
+    }
+
+    function applyMasks(scope = document) {
+      scope.querySelectorAll('input[type="tel"]').forEach(field => applyMask(field, formatPhone));
+      scope.querySelectorAll('input[name*="zip"], input[id*="Zip"], input[id="zip"]').forEach(field => applyMask(field, formatZip));
+      applyMask(document.getElementById("ein"), formatEin);
+
+      ["partsTaxRate", "laborTaxRate", "totalTaxRate"].forEach(id => {
+        const field = document.getElementById(id);
+        applyLooseNumericField(field);
+        applyMask(field, formatPercent, { formatOnInput: false });
+      });
+
+      const laborRate = document.getElementById("laborRate");
+      applyLooseNumericField(laborRate);
+      applyMask(laborRate, formatCurrency, { formatOnInput: false });
+    }
+
+    function portalUserTemplate(dealershipNumber, userNumber) {
+      return `
+        <div class="user-card" id="dealership${dealershipNumber}User${userNumber}">
+          <h4>Portal Access / User ${userNumber} <span class="tooltip" tabindex="0" data-help="Portal users are people who need website or dealer portal access for this dealership location.">?</span></h4>
+          <label class="inline-check">
+            <input id="d${dealershipNumber}u${userNumber}SameAsPoc" type="checkbox" onchange="syncPocToPortalUser(${dealershipNumber}, ${userNumber})">
+            Same as Dealership Point of Contact
+          </label>
+
+          <div class="grid">
+            <div>
+              <label for="d${dealershipNumber}u${userNumber}FirstName">First Name <span class="required">*</span></label>
+              <input id="d${dealershipNumber}u${userNumber}FirstName" name="dealership_${dealershipNumber}_portal_user_${userNumber}_first_name" type="text" required />
+            </div>
+            <div>
+              <label for="d${dealershipNumber}u${userNumber}LastName">Last Name <span class="required">*</span></label>
+              <input id="d${dealershipNumber}u${userNumber}LastName" name="dealership_${dealershipNumber}_portal_user_${userNumber}_last_name" type="text" required />
+            </div>
+            <div>
+              <label for="d${dealershipNumber}u${userNumber}Email">Email <span class="required">*</span></label>
+              <input id="d${dealershipNumber}u${userNumber}Email" name="dealership_${dealershipNumber}_portal_user_${userNumber}_email" type="email" required />
+            </div>
+            <div>
+              <label for="d${dealershipNumber}u${userNumber}Phone">Phone Number</label>
+              <input id="d${dealershipNumber}u${userNumber}Phone" name="dealership_${dealershipNumber}_portal_user_${userNumber}_phone" type="tel" inputmode="tel" placeholder="(315) 555-1234" />
+            </div>
+            <div class="full">
+              <label for="d${dealershipNumber}u${userNumber}Title">Title <span class="required">*</span></label>
+              <input id="d${dealershipNumber}u${userNumber}Title" name="dealership_${dealershipNumber}_portal_user_${userNumber}_title" type="text" required />
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function dealershipTemplate(number) {
+      const heading = dealerType.value === "single" ? "Primary Dealership" : `Dealership ${number}`;
+      return `
+        <div class="dealership-card" id="dealershipCard${number}">
+          <h3>${heading}</h3>
+
+          <label class="inline-check">
+            <input id="dealership${number}SameAsMain" type="checkbox" onchange="syncMainToDealership(${number})">
+            Same as main business address and phone
+          </label>
+
+          <div class="grid">
+            <div>
+              <label for="dealership${number}Name">${heading} Name <span class="required">*</span></label>
+              <input id="dealership${number}Name" name="dealership_${number}_name" type="text" required />
+            </div>
+            <div>
+              <label for="dealership${number}Phone">${heading} Phone Number <span class="required">*</span></label>
+              <input id="dealership${number}Phone" name="dealership_${number}_phone" type="tel" inputmode="tel" placeholder="(315) 555-1234" required />
+            </div>
+            <div class="full">
+              <label for="dealership${number}Address">${heading} Street Address <span class="required">*</span></label>
+              <input id="dealership${number}Address" name="dealership_${number}_address" type="text" autocomplete="address-line1" required />
+            </div>
+            <div>
+              <label for="dealership${number}City">${heading} City <span class="required">*</span></label>
+              <input id="dealership${number}City" name="dealership_${number}_city" type="text" autocomplete="address-level2" required />
+            </div>
+            <div>
+              <label for="dealership${number}State">${heading} State <span class="required">*</span></label>
+              <select id="dealership${number}State" name="dealership_${number}_state" class="state-select" autocomplete="address-level1" required></select>
+            </div>
+            <div>
+              <label for="dealership${number}Zip">${heading} ZIP Code <span class="required">*</span></label>
+              <input id="dealership${number}Zip" name="dealership_${number}_zip" type="text" inputmode="numeric" placeholder="12345 or 12345-6789" autocomplete="postal-code" required />
+            </div>
+          </div>
+
+          <div class="poc-card">
+            <h4>Dealership Point of Contact <span class="tooltip" tabindex="0" data-help="This is the primary person Agri-Sure should contact for this specific dealership location.">?</span></h4>
+            <div class="grid">
+              <div>
+                <label for="dealership${number}PocFirstName">POC First Name <span class="required">*</span></label>
+                <input id="dealership${number}PocFirstName" name="dealership_${number}_poc_first_name" type="text" required oninput="syncAllPocUsers(${number})" />
+              </div>
+              <div>
+                <label for="dealership${number}PocLastName">POC Last Name <span class="required">*</span></label>
+                <input id="dealership${number}PocLastName" name="dealership_${number}_poc_last_name" type="text" required oninput="syncAllPocUsers(${number})" />
+              </div>
+              <div>
+                <label for="dealership${number}PocEmail">POC Email <span class="required">*</span></label>
+                <input id="dealership${number}PocEmail" name="dealership_${number}_poc_email" type="email" required oninput="syncAllPocUsers(${number})" />
+              </div>
+              <div>
+                <label for="dealership${number}PocPhone">POC Phone Number <span class="required">*</span></label>
+                <input id="dealership${number}PocPhone" name="dealership_${number}_poc_phone" type="tel" inputmode="tel" placeholder="(315) 555-1234" required oninput="syncAllPocUsers(${number})" />
+              </div>
+              <div class="full">
+                <label for="dealership${number}PocTitle">POC Title <span class="required">*</span></label>
+                <input id="dealership${number}PocTitle" name="dealership_${number}_poc_title" type="text" required oninput="syncAllPocUsers(${number})" />
+              </div>
+            </div>
+          </div>
+
+          <h4 class="sub-title">Portal Access / Users</h4>
+          <p class="helper">Add each person who needs website or dealer portal access for this location.</p>
+          <div id="dealership${number}Users"></div>
+
+          <div class="button-row">
+            <button type="button" class="secondary small-btn" onclick="addPortalUser(${number})">Add Portal User</button>
+            <button type="button" class="secondary small-btn" onclick="removePortalUser(${number})">Remove Last User</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function signerTemplate(number) {
+      return `
+        <div class="signer-card" id="signerCard${number}">
+          <h4>Signer ${number} <span class="tooltip" tabindex="0" data-help="Add the person's contact information and select which documents they need to sign.">?</span></h4>
+          <div class="choice-group">
+            <label class="choice"><input id="signer${number}SameAsOwner" type="checkbox" onchange="setSignerSource(${number}, 'owner')"> Same as Dealer Owner</label>
+            <label class="choice"><input id="signer${number}SameAsBilling" type="checkbox" onchange="setSignerSource(${number}, 'billing')"> Same as Accounting/Billing Contact</label>
+          </div>
+
+          <div class="grid" style="margin-top:16px;">
+            <div>
+              <label for="signer${number}FirstName">First Name <span class="required">*</span></label>
+              <input id="signer${number}FirstName" name="signer_${number}_first_name" type="text" required />
+            </div>
+            <div>
+              <label for="signer${number}LastName">Last Name <span class="required">*</span></label>
+              <input id="signer${number}LastName" name="signer_${number}_last_name" type="text" required />
+            </div>
+            <div>
+              <label for="signer${number}Email">Email <span class="required">*</span></label>
+              <input id="signer${number}Email" name="signer_${number}_email" type="email" required />
+            </div>
+            <div>
+              <label for="signer${number}Phone">Phone Number <span class="required">*</span></label>
+              <input id="signer${number}Phone" name="signer_${number}_phone" type="tel" inputmode="tel" placeholder="(315) 555-1234" required />
+            </div>
+            <div class="full">
+              <label for="signer${number}Title">Title <span class="required">*</span></label>
+              <input id="signer${number}Title" name="signer_${number}_title" type="text" required />
+            </div>
+            <div class="full">
+              <label>Which documents will this signer sign? <span class="required">*</span></label>
+              <div class="choice-group signer-docs" data-signer="${number}">
+                <label class="choice"><input type="checkbox" name="signer_${number}_documents" value="W-9"> W-9</label>
+                <label class="choice"><input type="checkbox" name="signer_${number}_documents" value="Producer Agreement"> Producer Agreement</label>
+                <label class="choice"><input type="checkbox" name="signer_${number}_documents" value="ACH Form"> ACH Form</label>
+                <label class="choice"><input type="checkbox" name="signer_${number}_documents" value="Other"> Other</label>
+              </div>
+            </div>
+            <div class="full">
+              <label for="signer${number}Notes">Signing Notes</label>
+              <textarea id="signer${number}Notes" name="signer_${number}_notes" placeholder="Optional notes, such as signing authority or special instructions."></textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function syncMainToDealership(dealershipNumber) {
+      const checkbox = document.getElementById(`dealership${dealershipNumber}SameAsMain`);
+      const ids = [
+        `dealership${dealershipNumber}Address`,
+        `dealership${dealershipNumber}City`,
+        `dealership${dealershipNumber}State`,
+        `dealership${dealershipNumber}Zip`,
+        `dealership${dealershipNumber}Phone`
+      ];
+
+      if (dealerType.value === "single") ids.push(`dealership${dealershipNumber}Name`);
+
+      if (checkbox.checked) {
+        setFieldValue(`dealership${dealershipNumber}Address`, getFieldValue("address"));
+        setFieldValue(`dealership${dealershipNumber}City`, getFieldValue("city"));
+        setFieldValue(`dealership${dealershipNumber}State`, getFieldValue("state"));
+        setFieldValue(`dealership${dealershipNumber}Zip`, getFieldValue("zip"));
+        setFieldValue(`dealership${dealershipNumber}Phone`, getFieldValue("phone"));
+        if (dealerType.value === "single") setFieldValue(`dealership${dealershipNumber}Name`, getFieldValue("dealerName"));
+        setDisabled(ids, true);
+      } else {
+        setDisabled(ids, false);
+      }
+    }
+
+    function syncAllMainDealerships() {
+      for (let i = 1; i <= dealershipCount; i++) {
+        const checkbox = document.getElementById(`dealership${i}SameAsMain`);
+        if (checkbox && checkbox.checked) syncMainToDealership(i);
+      }
+    }
+
+    function syncPocToPortalUser(dealershipNumber, userNumber) {
+      const checkbox = document.getElementById(`d${dealershipNumber}u${userNumber}SameAsPoc`);
+      const ids = [
+        `d${dealershipNumber}u${userNumber}FirstName`,
+        `d${dealershipNumber}u${userNumber}LastName`,
+        `d${dealershipNumber}u${userNumber}Email`,
+        `d${dealershipNumber}u${userNumber}Phone`,
+        `d${dealershipNumber}u${userNumber}Title`
+      ];
+
+      if (checkbox.checked) {
+        setFieldValue(ids[0], getFieldValue(`dealership${dealershipNumber}PocFirstName`));
+        setFieldValue(ids[1], getFieldValue(`dealership${dealershipNumber}PocLastName`));
+        setFieldValue(ids[2], getFieldValue(`dealership${dealershipNumber}PocEmail`));
+        setFieldValue(ids[3], getFieldValue(`dealership${dealershipNumber}PocPhone`));
+        setFieldValue(ids[4], getFieldValue(`dealership${dealershipNumber}PocTitle`));
+        setDisabled(ids, true);
+      } else {
+        setDisabled(ids, false);
+      }
+    }
+
+    function syncAllPocUsers(dealershipNumber) {
+      const count = userCounts[dealershipNumber] || 0;
+      for (let i = 1; i <= count; i++) {
+        const checkbox = document.getElementById(`d${dealershipNumber}u${i}SameAsPoc`);
+        if (checkbox && checkbox.checked) syncPocToPortalUser(dealershipNumber, i);
+      }
+    }
+
+    function syncBillingToOwner() {
+      const checkbox = document.getElementById("billingSameAsOwner");
+      const ids = ["billingFirstName", "billingLastName", "billingEmail", "billingPhone", "billingTitle"];
+
+      if (checkbox.checked) {
+        setFieldValue("billingFirstName", getFieldValue("ownerFirstName"));
+        setFieldValue("billingLastName", getFieldValue("ownerLastName"));
+        setFieldValue("billingEmail", getFieldValue("ownerEmail"));
+        setFieldValue("billingPhone", getFieldValue("ownerPhone"));
+        setFieldValue("billingTitle", getFieldValue("ownerTitle"));
+        setDisabled(ids, true);
+      } else {
+        setDisabled(ids, false);
+      }
+
+      syncAllOwnerSigners();
+      syncAllBillingSigners();
+    }
+
+    function syncAllOwnerBilling() {
+      if (document.getElementById("billingSameAsOwner").checked) syncBillingToOwner();
+      syncAllOwnerSigners();
+      syncAllBillingSigners();
+    }
+
+    function setSignerSource(signerNumber, source) {
+      const ownerBox = document.getElementById(`signer${signerNumber}SameAsOwner`);
+      const billingBox = document.getElementById(`signer${signerNumber}SameAsBilling`);
+
+      if (source === "owner" && ownerBox.checked) billingBox.checked = false;
+      if (source === "billing" && billingBox.checked) ownerBox.checked = false;
+
+      syncSigner(signerNumber);
+    }
+
+    function syncSigner(signerNumber) {
+      const ownerBox = document.getElementById(`signer${signerNumber}SameAsOwner`);
+      const billingBox = document.getElementById(`signer${signerNumber}SameAsBilling`);
+      const ids = [
+        `signer${signerNumber}FirstName`,
+        `signer${signerNumber}LastName`,
+        `signer${signerNumber}Email`,
+        `signer${signerNumber}Phone`,
+        `signer${signerNumber}Title`
+      ];
+
+      if (ownerBox.checked) {
+        setFieldValue(ids[0], getFieldValue("ownerFirstName"));
+        setFieldValue(ids[1], getFieldValue("ownerLastName"));
+        setFieldValue(ids[2], getFieldValue("ownerEmail"));
+        setFieldValue(ids[3], getFieldValue("ownerPhone"));
+        setFieldValue(ids[4], getFieldValue("ownerTitle"));
+        setDisabled(ids, true);
+      } else if (billingBox.checked) {
+        setFieldValue(ids[0], getFieldValue("billingFirstName"));
+        setFieldValue(ids[1], getFieldValue("billingLastName"));
+        setFieldValue(ids[2], getFieldValue("billingEmail"));
+        setFieldValue(ids[3], getFieldValue("billingPhone"));
+        setFieldValue(ids[4], getFieldValue("billingTitle"));
+        setDisabled(ids, true);
+      } else {
+        setDisabled(ids, false);
+      }
+    }
+
+    function syncAllOwnerSigners() {
+      for (let i = 1; i <= signerCount; i++) {
+        const box = document.getElementById(`signer${i}SameAsOwner`);
+        if (box && box.checked) syncSigner(i);
+      }
+    }
+
+    function syncAllBillingSigners() {
+      for (let i = 1; i <= signerCount; i++) {
+        const box = document.getElementById(`signer${i}SameAsBilling`);
+        if (box && box.checked) syncSigner(i);
+      }
+    }
+
+    function addPortalUser(dealershipNumber) {
+      const container = document.getElementById(`dealership${dealershipNumber}Users`);
+      if (!container) return;
+
+      userCounts[dealershipNumber] = userCounts[dealershipNumber] || 0;
+      if (userCounts[dealershipNumber] >= maxUsersPerDealership) return;
+
+      userCounts[dealershipNumber] += 1;
+      container.insertAdjacentHTML("beforeend", portalUserTemplate(dealershipNumber, userCounts[dealershipNumber]));
+      applyMasks(container);
+    }
+
+    function removePortalUser(dealershipNumber) {
+      if (!userCounts[dealershipNumber] || userCounts[dealershipNumber] <= 1) return;
+
+      const userCard = document.getElementById(`dealership${dealershipNumber}User${userCounts[dealershipNumber]}`);
+      if (userCard) userCard.remove();
+      userCounts[dealershipNumber] -= 1;
+    }
+
+    function addDealership() {
+      if (dealershipCount >= maxDealerships) return;
+
+      dealershipCount += 1;
+      dealershipsContainer.insertAdjacentHTML("beforeend", dealershipTemplate(dealershipCount));
+      populateStates();
+      userCounts[dealershipCount] = 0;
+      addPortalUser(dealershipCount);
+      applyMasks(document.getElementById(`dealershipCard${dealershipCount}`));
+    }
+
+    function removeDealership() {
+      const minimum = dealerType.value === "multi" ? 2 : 1;
+      if (dealershipCount <= minimum) return;
+
+      const card = document.getElementById(`dealershipCard${dealershipCount}`);
+      if (card) card.remove();
+      delete userCounts[dealershipCount];
+      dealershipCount -= 1;
+    }
+
+    function resetDealerships(count) {
+      dealershipsContainer.innerHTML = "";
+      dealershipCount = 0;
+      Object.keys(userCounts).forEach(key => delete userCounts[key]);
+      for (let i = 0; i < count; i++) addDealership();
+    }
+
+    function addSigner() {
+      if (signerCount >= maxSigners) return;
+      signerCount += 1;
+      signersContainer.insertAdjacentHTML("beforeend", signerTemplate(signerCount));
+      applyMasks(document.getElementById(`signerCard${signerCount}`));
+    }
+
+    function removeSigner() {
+      if (signerCount <= 1) return;
+      const card = document.getElementById(`signerCard${signerCount}`);
+      if (card) card.remove();
+      signerCount -= 1;
+    }
+
+    function handleDealerType() {
+      if (dealerType.value === "multi") {
+        singleDealerNameWrap.classList.add("hidden");
+        groupDealerNameWrap.classList.remove("hidden");
+        multiDealerButtons.classList.remove("hidden");
+        dealerName.required = false;
+        dealerGroupName.required = true;
+        resetDealerships(2);
+      } else {
+        singleDealerNameWrap.classList.remove("hidden");
+        groupDealerNameWrap.classList.add("hidden");
+        multiDealerButtons.classList.add("hidden");
+        dealerName.required = true;
+        dealerGroupName.required = false;
+        resetDealerships(1);
+      }
+    }
+
+    function handleTractorChoice() {
+      if (tractorCheckbox.checked) {
+        usedTractorWrap.classList.remove("hidden");
+        usedTractors.required = true;
+      } else {
+        usedTractorWrap.classList.add("hidden");
+        usedTractors.required = false;
+        usedTractors.value = "";
+      }
+    }
+
+    function validateSignerDocuments() {
+      for (let i = 1; i <= signerCount; i++) {
+        const card = document.getElementById(`signerCard${i}`);
+        if (!card) continue;
+
+        const checked = card.querySelectorAll(`input[name="signer_${i}_documents"]:checked`).length;
+        if (checked === 0) {
+          showError(`Please select at least one document for Signer ${i}.`);
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function requireTaxRatesWhenApplicable() {
+      const taxPairs = [
+        ["partsTaxApplicable", "partsTaxRate", "parts tax"],
+        ["laborTaxApplicable", "laborTaxRate", "labor tax"],
+        ["totalTaxApplicable", "totalTaxRate", "total tax"]
+      ];
+
+      for (const [applicableId, rateId, label] of taxPairs) {
+        const applicable = document.getElementById(applicableId).value;
+        const rate = document.getElementById(rateId).value.trim();
+
+        if (applicable === "Yes" && !rate) {
+          showError(`Please enter the ${label} rate.`);
+          document.getElementById(rateId).focus();
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    function updateReview() {
+      const products = Array.from(document.querySelectorAll('input[name="products_sold"]:checked')).map(p => p.value);
+      const portalUsers = Object.values(userCounts).reduce((sum, count) => sum + count, 0);
+
+      document.getElementById("reviewType").textContent = dealerType.value === "multi" ? "Multi" : "Single";
+      document.getElementById("reviewProducts").textContent = products.length;
+      document.getElementById("reviewLocations").textContent = dealershipCount;
+      document.getElementById("reviewUsers").textContent = portalUsers;
+
+      const dealerLabel = dealerType.value === "multi" ? getFieldValue("dealerGroupName") : getFieldValue("dealerName");
+      const list = document.getElementById("reviewList");
+      list.innerHTML = `
+        <div class="review-row"><span>Dealer</span><strong>${dealerLabel || "-"}</strong></div>
+        <div class="review-row"><span>Main Email</span><strong>${getFieldValue("mainEmail") || "-"}</strong></div>
+        <div class="review-row"><span>Products</span><strong>${products.join(", ") || "-"}</strong></div>
+        <div class="review-row"><span>Labor Rate</span><strong>${getFieldValue("laborRate") || "-"}</strong></div>
+        <div class="review-row"><span>Document Signers</span><strong>${signerCount}</strong></div>
+      `;
+    }
+
+
+    function selectedValues(selector) {
+      return Array.from(document.querySelectorAll(selector + ":checked")).map(item => item.value);
+    }
+
+    function getSignerDocuments(number) {
+      return selectedValues(`input[name="signer_${number}_documents"]`).join(", ") || "-";
+    }
+
+    function buildEmailRollup() {
+      const products = selectedValues('input[name="products_sold"]');
+      const dealerLabel = dealerType.value === "multi" ? getFieldValue("dealerGroupName") : getFieldValue("dealerName");
+      const typeLabel = dealerType.value === "multi" ? "Multi-location dealer" : "Single-location dealer";
+
+      let lines = [];
+      lines.push("Agri-Sure New Dealer Intake");
+      lines.push("");
+      lines.push("Dealer Overview");
+      lines.push(`Dealer Type: ${typeLabel}`);
+      lines.push(`Dealer / Group Name: ${dealerLabel || "-"}`);
+      lines.push(`Main Contact Email: ${getFieldValue("mainEmail") || "-"}`);
+      lines.push(`Main Phone: ${getFieldValue("phone") || "-"}`);
+      lines.push(`Main Address: ${getFieldValue("address") || "-"}, ${getFieldValue("city") || "-"}, ${getFieldValue("state") || "-"} ${getFieldValue("zip") || "-"}`);
+      lines.push(`DBA: ${getFieldValue("dba") || "-"}`);
+      lines.push(`EIN: ${getFieldValue("ein") || "-"}`);
+      lines.push("");
+      lines.push("Products");
+      lines.push(products.length ? products.join(", ") : "-");
+      lines.push(`Used Tractor Units: ${getFieldValue("usedTractors") || "-"}`);
+      lines.push("");
+      lines.push("Tax and Service");
+      lines.push(`Parts Tax: ${getFieldValue("partsTaxApplicable") || "-"} ${getFieldValue("partsTaxRate") || ""}`);
+      lines.push(`Labor Tax: ${getFieldValue("laborTaxApplicable") || "-"} ${getFieldValue("laborTaxRate") || ""}`);
+      lines.push(`Total Tax: ${getFieldValue("totalTaxApplicable") || "-"} ${getFieldValue("totalTaxRate") || ""}`);
+      lines.push(`Labor Rate: ${getFieldValue("laborRate") || "-"}`);
+      lines.push(`Service Department: ${getFieldValue("serviceDepartment") || "-"}`);
+      lines.push(`Third-Party Repair Facility: ${getFieldValue("thirdPartyRepair") || "-"}`);
+      lines.push("");
+      lines.push("Owner and Billing");
+      lines.push(`Owner: ${getFieldValue("ownerFirstName") || "-"} ${getFieldValue("ownerLastName") || "-"} | ${getFieldValue("ownerEmail") || "-"} | ${getFieldValue("ownerPhone") || "-"} | ${getFieldValue("ownerTitle") || "-"}`);
+      lines.push(`Billing: ${getFieldValue("billingFirstName") || "-"} ${getFieldValue("billingLastName") || "-"} | ${getFieldValue("billingEmail") || "-"} | ${getFieldValue("billingPhone") || "-"} | ${getFieldValue("billingTitle") || "-"}`);
+      lines.push("");
+      lines.push("Dealership Locations and Portal Access");
+
+      for (let i = 1; i <= dealershipCount; i++) {
+        lines.push("");
+        lines.push(`Dealership ${i}`);
+        lines.push(`Name: ${getFieldValue(`dealership${i}Name`) || "-"}`);
+        lines.push(`Phone: ${getFieldValue(`dealership${i}Phone`) || "-"}`);
+        lines.push(`Address: ${getFieldValue(`dealership${i}Address`) || "-"}, ${getFieldValue(`dealership${i}City`) || "-"}, ${getFieldValue(`dealership${i}State`) || "-"} ${getFieldValue(`dealership${i}Zip`) || "-"}`);
+        lines.push(`POC: ${getFieldValue(`dealership${i}PocFirstName`) || "-"} ${getFieldValue(`dealership${i}PocLastName`) || "-"} | ${getFieldValue(`dealership${i}PocEmail`) || "-"} | ${getFieldValue(`dealership${i}PocPhone`) || "-"} | ${getFieldValue(`dealership${i}PocTitle`) || "-"}`);
+
+        const userTotal = userCounts[i] || 0;
+        lines.push(`Portal Users: ${userTotal}`);
+        for (let u = 1; u <= userTotal; u++) {
+          lines.push(`  User ${u}: ${getFieldValue(`d${i}u${u}FirstName`) || "-"} ${getFieldValue(`d${i}u${u}LastName`) || "-"} | ${getFieldValue(`d${i}u${u}Email`) || "-"} | ${getFieldValue(`d${i}u${u}Phone`) || "-"} | ${getFieldValue(`d${i}u${u}Title`) || "-"}`);
+        }
+      }
+
+      lines.push("");
+      lines.push("Document Signers");
+      for (let s = 1; s <= signerCount; s++) {
+        lines.push(`Signer ${s}: ${getFieldValue(`signer${s}FirstName`) || "-"} ${getFieldValue(`signer${s}LastName`) || "-"} | ${getFieldValue(`signer${s}Email`) || "-"} | ${getFieldValue(`signer${s}Phone`) || "-"} | ${getFieldValue(`signer${s}Title`) || "-"}`);
+        lines.push(`Documents: ${getSignerDocuments(s)}`);
+        lines.push(`Notes: ${getFieldValue(`signer${s}Notes`) || "-"}`);
+      }
+
+      return lines.join("\\n");
+    }
+
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz_XHdMxyiNpccS3c04c3B2xz7k_V68uGICzQSLoIqfcVs4I0d_kNJMRMD8vqNyv6hg6w/exec";
+
+    function selectedValuesByName(name) {
+      return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(item => item.value);
+    }
+
+    function buildSubmissionPayload() {
+      const dealerLabel = dealerType.value === "multi" ? getFieldValue("dealerGroupName") : getFieldValue("dealerName");
+
+      const dealerships = [];
+      for (let i = 1; i <= dealershipCount; i++) {
+        const portalUsers = [];
+        const userTotal = userCounts[i] || 0;
+
+        for (let u = 1; u <= userTotal; u++) {
+          portalUsers.push({
+            firstName: getFieldValue(`d${i}u${u}FirstName`),
+            lastName: getFieldValue(`d${i}u${u}LastName`),
+            email: getFieldValue(`d${i}u${u}Email`),
+            phone: getFieldValue(`d${i}u${u}Phone`),
+            title: getFieldValue(`d${i}u${u}Title`)
+          });
+        }
+
+        dealerships.push({
+          name: getFieldValue(`dealership${i}Name`),
+          phone: getFieldValue(`dealership${i}Phone`),
+          address: getFieldValue(`dealership${i}Address`),
+          city: getFieldValue(`dealership${i}City`),
+          state: getFieldValue(`dealership${i}State`),
+          zip: getFieldValue(`dealership${i}Zip`),
+          pocFirstName: getFieldValue(`dealership${i}PocFirstName`),
+          pocLastName: getFieldValue(`dealership${i}PocLastName`),
+          pocEmail: getFieldValue(`dealership${i}PocEmail`),
+          pocPhone: getFieldValue(`dealership${i}PocPhone`),
+          pocTitle: getFieldValue(`dealership${i}PocTitle`),
+          portalUsers: portalUsers
+        });
+      }
+
+      const signers = [];
+      for (let s = 1; s <= signerCount; s++) {
+        signers.push({
+          firstName: getFieldValue(`signer${s}FirstName`),
+          lastName: getFieldValue(`signer${s}LastName`),
+          email: getFieldValue(`signer${s}Email`),
+          phone: getFieldValue(`signer${s}Phone`),
+          title: getFieldValue(`signer${s}Title`),
+          documents: selectedValuesByName(`signer_${s}_documents`),
+          notes: getFieldValue(`signer${s}Notes`)
+        });
+      }
+
+      return {
+        submittedAt: new Date().toISOString(),
+        dealerType: dealerType.value,
+        dealerName: dealerType.value === "single" ? getFieldValue("dealerName") : "",
+        dealerGroupName: dealerType.value === "multi" ? getFieldValue("dealerGroupName") : "",
+        displayDealerName: dealerLabel,
+        mainEmail: getFieldValue("mainEmail"),
+        mainPhone: getFieldValue("phone"),
+        mainAddress: getFieldValue("address"),
+        mainCity: getFieldValue("city"),
+        mainState: getFieldValue("state"),
+        mainZip: getFieldValue("zip"),
+        dba: getFieldValue("dba"),
+        ein: getFieldValue("ein"),
+        products: selectedValuesByName("products_sold"),
+        usedTractors: getFieldValue("usedTractors"),
+        partsTaxApplicable: getFieldValue("partsTaxApplicable"),
+        partsTaxRate: getFieldValue("partsTaxRate"),
+        laborTaxApplicable: getFieldValue("laborTaxApplicable"),
+        laborTaxRate: getFieldValue("laborTaxRate"),
+        totalTaxApplicable: getFieldValue("totalTaxApplicable"),
+        totalTaxRate: getFieldValue("totalTaxRate"),
+        laborRate: getFieldValue("laborRate"),
+        serviceDepartment: getFieldValue("serviceDepartment"),
+        thirdPartyRepair: getFieldValue("thirdPartyRepair"),
+        ownerFirstName: getFieldValue("ownerFirstName"),
+        ownerLastName: getFieldValue("ownerLastName"),
+        ownerEmail: getFieldValue("ownerEmail"),
+        ownerPhone: getFieldValue("ownerPhone"),
+        ownerTitle: getFieldValue("ownerTitle"),
+        billingFirstName: getFieldValue("billingFirstName"),
+        billingLastName: getFieldValue("billingLastName"),
+        billingEmail: getFieldValue("billingEmail"),
+        billingPhone: getFieldValue("billingPhone"),
+        billingTitle: getFieldValue("billingTitle"),
+        dealerships: dealerships,
+        signers: signers
+      };
+    }
+
+    async function sendEmailRollup() {
+      const disabledFields = document.querySelectorAll(":disabled");
+      disabledFields.forEach(field => field.disabled = false);
+
+      const payload = buildSubmissionPayload();
+
+      disabledFields.forEach(field => field.disabled = true);
+
+      const nextButton = document.getElementById("nextBtn");
+      nextButton.disabled = true;
+      nextButton.textContent = "Submitting...";
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        successBox.innerHTML = "<strong>Thank you!</strong><br>Your dealer onboarding information has been successfully submitted. Agri-Sure thanks you for choosing to do business with us. A representative will review your information and reach out soon.";
+        successBox.style.display = "block";
+        errorBox.style.display = "none";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (error) {
+        showError("The submission could not be sent. Please check the Apps Script deployment URL and try again.");
+      } finally {
+        nextButton.disabled = false;
+        nextButton.textContent = "Submit Dealer Form";
+      }
+    }
+
+    dealerType.addEventListener("change", handleDealerType);
+    tractorCheckbox.addEventListener("change", handleTractorChoice);
+    document.getElementById("billingSameAsOwner").addEventListener("change", syncBillingToOwner);
+
+    ["address", "city", "state", "zip", "phone", "dealerName"].forEach(id => {
+      document.getElementById(id).addEventListener("input", syncAllMainDealerships);
+      document.getElementById(id).addEventListener("change", syncAllMainDealerships);
+    });
+
+    ["ownerFirstName", "ownerLastName", "ownerEmail", "ownerPhone", "ownerTitle"].forEach(id => {
+      document.getElementById(id).addEventListener("input", syncAllOwnerBilling);
+    });
+
+    ["billingFirstName", "billingLastName", "billingEmail", "billingPhone", "billingTitle"].forEach(id => {
+      document.getElementById(id).addEventListener("input", syncAllBillingSigners);
+    });
+
+    buildStepNav();
+    populateStates();
+    applyMasks();
+    addSigner();
+    handleDealerType();
+    handleTractorChoice();
+    updateWizard();
+  </script>
+</body>
+</html>
